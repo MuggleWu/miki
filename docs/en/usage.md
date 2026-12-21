@@ -14,7 +14,7 @@ Launching: the packaged app lives at `/Applications/Miki.app` (type `miki` in Ra
 
 ## Study
 
-- `Space` reveals the answer; after revealing, `Space` or `3` rates Good, `1` Again, `2` Hard, `4` Easy.
+- `Space` reveals the answer; after revealing, only two ratings are shown: `1` rates "Forgot" (Again), `3` or `Space` rates "Remembered" (Good). `2` Hard and `4` Easy are hidden from the study screen and ignored by the keyboard.
 - Each rating button shows a live preview of the next due date it would produce (previews ignore interval fuzzing for stable display).
 - Queue order: learning queue (minute-level steps, slots back in when due) → review cards due right now → new cards. Only what is due *right now* is served: a review card due later today neither jumps the queue nor gets pulled forward as a fallback, so once the due cards are cleared the new cards start. Learning comebacks slot back in when due without blocking new cards. Daily reviews are unlimited.
 - Add/edit happens in a standalone child window: drag it out of the main window (including onto another screen); its position and size are remembered across launches. Front/back Markdown inputs grow with content (no fixed-height inner scrolling); when content overflows, the window itself scrolls vertically. Select text and press `⌘B` (Windows `Ctrl+B`) to toggle bold (with no selection, inserts `****`); `⌘Z` undoes. In add mode the form stays open after submitting, so you can keep adding cards.
@@ -55,8 +55,8 @@ Launching: the packaged app lives at `/Applications/Miki.app` (type `miki` in Ra
 
 | Action | macOS | Windows / Linux |
 | --- | --- | --- |
-| Reveal answer / rate Good | `Space` | `Space` |
-| Rate Again / Hard / Good / Easy | `1` `2` `3` `4` | `1` `2` `3` `4` |
+| Reveal answer / rate "Remembered" | `Space` | `Space` |
+| Rate "Forgot" (Again) / "Remembered" (Good) | `1` `3` | `1` `3` |
 | Study (**home tab only**) / Browser / Stats / Home | `S` `B` `T` `D` | `S` `B` `T` `D` |
 | Add card / Edit current card | `A` `E` | `A` `E` |
 | Delete current card | `⌘D` | `Ctrl+D` |

@@ -65,15 +65,14 @@ describe('学习会话', () => {
     expect(await logEvents(fs)).toHaveLength(0)
   })
 
-  it('显示答案后给出四档预览，且四档间隔递增', () => {
+  it('显示答案后给出两键预览（忘了=1 / 记得=3），且记得排得比忘了晚', () => {
     session.start()
     const s = session.reveal()
     expect(s.revealed).toBe(true)
-    expect(s.preview).toHaveLength(4)
+    expect(s.preview).toHaveLength(2)
+    expect(s.preview!.map((p) => p.rating)).toEqual([1, 3])
     const dues = s.preview!.map((p) => p.due)
     expect(dues[0]).toBeLessThanOrEqual(dues[1])
-    expect(dues[1]).toBeLessThanOrEqual(dues[2])
-    expect(dues[2]).toBeLessThanOrEqual(dues[3])
     expect(s.preview![0].label).toBeTruthy()
   })
 
@@ -136,7 +135,7 @@ describe('学习会话', () => {
     session.start()
     const first = session.get().card!.id
     session.reveal()
-    await session.rate(2)
+    await session.rate(3)
     const s = await session.undo()
     expect(s.flash).toBe('已撤销')
     expect(s.card!.id).toBe(first)
@@ -145,7 +144,7 @@ describe('学习会话', () => {
     expect(s.undoable).toBe(0)
 
     session.reveal()
-    const s2 = await session.rate(4)
+    const s2 = await session.rate(3)
     expect(s2.todayCount).toBe(1)
     expect((await logEvents(fs)).map((e) => e.action)).toEqual(['answer', 'undo', 'answer'])
   })
@@ -157,13 +156,14 @@ describe('学习会话', () => {
     expect(s.todayCount).toBe(0)
   })
 
-  it('学完两张卡后 card 为 null，剩余数为 0', async () => {
+  it('学完两张卡后 card 为 null；评「记得」的卡今天还会回炉，仍计入剩余数', async () => {
     session.start()
     session.reveal()
-    await session.rate(4)
+    await session.rate(3)
     session.reveal()
-    const s = await session.rate(4)
-    expect(s.remaining).toBe(0)
+    const s = await session.rate(3)
+    // 评 3 的卡进入学习步进（几分钟后到点），此刻不挡队列但今天仍待学
+    expect(s.remaining).toBe(2)
     expect(s.card).toBeNull()
     expect(s.todayCount).toBe(2)
   })

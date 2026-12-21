@@ -1,4 +1,4 @@
-// 学习页评级在途闸门单测：空格/1-4 在 IPC 往返期间连按，只能产生一条 answer 调用。
+// 学习页评级在途闸门单测：空格/1/3 在 IPC 往返期间连按，只能产生一条 answer 调用。
 // 这是数据完整性级别的约束——重复 answer 会在 review-log 追两条事件，永久污染
 // reps/lapses 与 FSRS 的 shortTerm 分支，且撤销只能退一步。
 // 组件依赖 React 调度与 DOM，需 jsdom 环境。
@@ -138,13 +138,13 @@ describe('学习页评级在途闸门', () => {
     expect(answer).toHaveBeenCalledWith('card-a', 3, expect.any(Number))
   })
 
-  it('在途期间四个评级键混合连按，仍只发出首次那一次', async () => {
+  it('在途期间两键（1/3）混合连按，仍只发出首次那一次', async () => {
     await mountStudy()
     await showAnswer()
     await act(async () => {
       key('1')
-      key('2')
-      key('4')
+      key('3')
+      key('1')
     })
     expect(answer).toHaveBeenCalledTimes(1)
     expect(answer).toHaveBeenCalledWith('card-a', 1, expect.any(Number))
@@ -157,8 +157,24 @@ describe('学习页评级在途闸门', () => {
       key('3')
     })
     const btns = rateButtons()
-    expect(btns).toHaveLength(4)
+    expect(btns).toHaveLength(2)
     expect(btns.every((b) => b.disabled)).toBe(true)
+  })
+
+  it('刷卡只认两键：2 / 4 键不进入评级；按钮文案是「忘了 / 记得」', async () => {
+    await mountStudy()
+    await showAnswer()
+    expect(rateButtons().map((b) => b.querySelector('.rate-top')?.firstChild?.textContent)).toEqual(['忘了', '记得'])
+    await act(async () => {
+      key('2')
+      key('4')
+    })
+    expect(answer).not.toHaveBeenCalled()
+    await act(async () => {
+      key('1')
+    })
+    expect(answer).toHaveBeenCalledTimes(1)
+    expect(answer).toHaveBeenCalledWith('card-a', 1, expect.any(Number))
   })
 
   it('回包后闸门释放：可正常评下一张', async () => {
@@ -183,10 +199,10 @@ describe('学习页评级在途闸门', () => {
 
     await showAnswer()
     await act(async () => {
-      key('4')
+      key('3')
     })
     expect(answer).toHaveBeenCalledTimes(2)
-    expect(answer).toHaveBeenLastCalledWith('card-b', 4, expect.any(Number))
+    expect(answer).toHaveBeenLastCalledWith('card-b', 3, expect.any(Number))
   })
 })
 
@@ -233,10 +249,10 @@ describe('取卡与写操作交错：在途重取不得覆盖写操作结果', (
     // 4. 再评一次：必须是 card-b，不能又出现 card-a（否则同卡答两次）
     await showAnswer()
     await act(async () => {
-      key('4')
+      key('3')
     })
     expect(answer).toHaveBeenCalledTimes(2)
-    expect(answer).toHaveBeenLastCalledWith('card-b', 4, expect.any(Number))
+    expect(answer).toHaveBeenLastCalledWith('card-b', 3, expect.any(Number))
   })
 
   it('撤销之后新发起的重取仍然生效（它是权威最新状态，不该被压制）', async () => {

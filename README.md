@@ -18,6 +18,7 @@ It is a very small open-source project. Perhaps by the time I grow old, no one i
 
 - **FSRS-6 scheduling** — ported from py-fsrs v6.3.2, verified against 550+ generated conformance vectors; every rating button previews the next due date before you commit
 - **Unlimited daily review** — learning comebacks slot back in when due, and only cards due *right now* get ahead of new cards: clear what is due and new cards start; a review card due later today is not served early
+- **Two-button rating** — only "Forgot" / "Remembered" (rating 1 / 3) are shown
 - **Leech handling** — a card that reaches the lapse threshold is auto-suspended: it leaves the queue and all counts, shows as ⏸ in the browser, and can be unsuspended with one click
 
 ### Views & card workflow
@@ -46,8 +47,8 @@ Single-key shortcuts are identical on all platforms. Wherever the app or this RE
 
 | Action | macOS | Windows / Linux |
 | --- | --- | --- |
-| Reveal answer / rate Good | `Space` | `Space` |
-| Rate Again / Hard / Good / Easy | `1` `2` `3` `4` | `1` `2` `3` `4` |
+| Reveal answer / rate "Remembered" | `Space` | `Space` |
+| Rate "Forgot" (Again) / "Remembered" (Good) | `1` `3` | `1` `3` |
 | Study (**home tab only**) / Browser / Stats / Home | `S` `B` `T` `D` | `S` `B` `T` `D` |
 | Add card / Edit current card | `A` `E` | `A` `E` |
 | Delete current card | `⌘D` | `Ctrl+D` |

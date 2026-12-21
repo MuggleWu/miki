@@ -228,7 +228,7 @@ Mobile test suites:
 | Suite | Content |
 | --- | --- |
 | `src/mobile/workspace.spec.ts` | Mobile data layer: the **write path (memory first → append to disk) and reload (read files → replay) must be exact inverses** — that is the precondition for cross-device sync correctness; the delta content-row staleness guard matches the desktop side |
-| `src/mobile/study-session.spec.ts` | Study-session state machine: pick → show answer → rate → next → undo, including the duration reporting rules |
+| `src/mobile/study-session.spec.ts` | Study-session state machine: pick → show answer → two-button rating (1/3) → next → undo, including the duration reporting rules |
 | `src/mobile/fs/memory-fs.spec.ts` | In-memory FileStore: same semantics as the on-device bridge (read / write / append / list / rename / remove) |
 | `src/mobile/probes.spec.ts` | Regression for the M0 probe logic on the in-memory implementation (the on-device run lives in the app's "self-check" page) |
 | `src/mobile/theme.spec.ts` | Display-preference pure logic (follow system / light / dark) |

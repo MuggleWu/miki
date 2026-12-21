@@ -227,7 +227,7 @@ npx tsc --noEmit && npx eslint . && npx vitest run && npm run build
 | 套件 | 内容 |
 | --- | --- |
 | `src/mobile/workspace.spec.ts` | 移动版数据层：**写路径（内存先行 → 追加落盘）与 reload（读文件 → 重放）必须互为逆运算**——这是跨机同步的正确性前提；delta 内容行时间戳守卫与桌面端同口径 |
-| `src/mobile/study-session.spec.ts` | 学习会话状态机：出卡 → 显示答案 → 评级 → 下一张 → 撤销，含耗时报数口径 |
+| `src/mobile/study-session.spec.ts` | 学习会话状态机：出卡 → 显示答案 → 两键评级（1/3）→ 下一张 → 撤销，含耗时报数口径 |
 | `src/mobile/fs/memory-fs.spec.ts` | 内存 FileStore：与真机桥同语义的读写/追加/列目录/改名/删除 |
 | `src/mobile/probes.spec.ts` | M0 探针逻辑在内存实现上的回归（真机跑法见设备「自检」页） |
 | `src/mobile/theme.spec.ts` | 显示偏好纯逻辑（跟随系统 / 浅色 / 深色） |

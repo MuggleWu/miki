@@ -46,3 +46,11 @@ export const RATING_LABEL: Record<Rating, string> = {
   3: '良好',
   4: '轻松'
 }
+
+/** 刷卡界面只露两档：1 重来（忘了）/ 3 良好（记得）；FSRS 仍按原评级值计算 */
+export const STUDY_RATINGS: readonly Rating[] = [1, 3]
+
+/** 刷卡两键的按钮文案（仅对 STUDY_RATINGS 里的两档有意义） */
+export function studyRatingLabel(rating: Rating): string {
+  return rating === 1 ? '忘了' : '记得'
+}

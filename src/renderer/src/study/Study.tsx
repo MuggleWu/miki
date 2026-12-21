@@ -1,9 +1,14 @@
-// 学习页（S 域）：空格流、1-4 评级、A/E/cmd+D/B/cmd+z
+// 学习页（S 域）：空格流、两键（1 忘了 / 3 记得）、A/E/cmd+D/B/cmd+z
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Md } from '../md'
 import { isTypingTarget, useApp } from '../store'
 import { createSeqGuard } from '../staleGuard'
-import { MAX_ANSWER_MS, RATING_LABEL, fmtDuePreview as fmtDuePreviewOf } from '../../../shared/format'
+import {
+  MAX_ANSWER_MS,
+  STUDY_RATINGS,
+  fmtDuePreview as fmtDuePreviewOf,
+  studyRatingLabel
+} from '../../../shared/format'
 import type { LeechSuspension, Rating, StudyPayload } from '../../../shared/types'
 
 export function Study() {
@@ -80,7 +85,7 @@ export function Study() {
 
   const answer = useCallback(
     async (rating: Rating) => {
-      // 重入闸门：评级键（空格/1-4）可在 IPC 往返期间连按。payload 是闭包快照、
+      // 重入闸门：评级键（空格/1/3）可在 IPC 往返期间连按。payload 是闭包快照、
       // setPayload 要等回包后的重渲染才更新，两次调用会读到同一张卡 → 同卡追两条
       // answer 事件，污染 reps/lapses 与 FSRS 的 shortTerm 分支，且撤销只能退一步。
       // 用 ref 而非 state：state 更新要等重渲染，挡不住同一 tick 的第二次按键。
@@ -161,7 +166,7 @@ export function Study() {
         else void answer(3)
         return
       }
-      if (phase === 'answer' && ['1', '2', '3', '4'].includes(e.key)) {
+      if (phase === 'answer' && ['1', '3'].includes(e.key)) {
         void answer(Number(e.key) as Rating)
         return
       }
@@ -240,10 +245,10 @@ export function Study() {
 
           {phase === 'answer' && (
             <div className="ratebar">
-              {([1, 2, 3, 4] as Rating[]).map((r) => (
+              {STUDY_RATINGS.map((r) => (
                 <button key={r} className={`rate-card rate-${r}`} disabled={answering} onClick={() => void answer(r)}>
                   <span className="rate-top">
-                    {RATING_LABEL[r]}
+                    {studyRatingLabel(r)}
                     <kbd className="kbd">{r}</kbd>
                   </span>
                   <span className="rate-due">{previewDue[r - 1] ? fmtDuePreview(previewDue[r - 1]) : ' '}</span>
@@ -268,10 +273,7 @@ export function Study() {
               </span>
             ) : (
               <span>
-                <kbd className="kbd">1</kbd>
-                <kbd className="kbd">2</kbd>
-                <kbd className="kbd">3</kbd>
-                <kbd className="kbd">4</kbd> 评级
+                <kbd className="kbd">1</kbd> 忘了 <kbd className="kbd">3</kbd>/<kbd className="kbd">空格</kbd> 记得
               </span>
             )}
             <span>

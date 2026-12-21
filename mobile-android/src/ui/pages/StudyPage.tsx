@@ -1,4 +1,4 @@
-// 学习页：点按卡面显示答案 → 底部四档评级（带下次间隔预览）→ 立刻出下一张。
+// 学习页：点按卡面显示答案 → 底部两键评级（忘了/记得，带下次间隔预览）→ 立刻出下一张。
 //
 // 状态机在 StudySession 里（可单测），这里只负责画和转发事件。
 // 桌面端的单字母快捷键体系整体取消，唯一保留的肌肉记忆是"点按显示答案"。
@@ -11,7 +11,7 @@ import { AddCardForm } from '../forms/AddCardForm'
 import { useLongPress } from '../use-long-press'
 import { createClickSwallower } from '../swipe-swallow'
 import { Md } from '../md'
-import { RATING_LABEL } from '@shared/format'
+import { studyRatingLabel } from '@shared/format'
 import type { Rating } from '@shared/types'
 
 const RATING_CLASS: Record<Rating, string> = { 1: 'r1', 2: 'r2', 3: 'r3', 4: 'r4' }
@@ -260,7 +260,7 @@ export function StudyPage({ deckId }: { deckId: string }): JSX.Element {
         <div className="rating-bar" ref={barRef}>
           {state.preview.map((p) => (
             <button key={p.rating} className={`rate-btn ${RATING_CLASS[p.rating]}`} onClick={() => void rate(p.rating)}>
-              <span className="rate-label">{RATING_LABEL[p.rating]}</span>
+              <span className="rate-label">{studyRatingLabel(p.rating)}</span>
               <span className="rate-due">{p.label}</span>
             </button>
           ))}

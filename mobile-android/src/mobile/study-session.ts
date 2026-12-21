@@ -3,7 +3,7 @@
 // 为什么单独一层：这是移动端唯一高频操作路径，步骤之间还有耗时口径（问题上屏到按评级的
 // 墙钟差、要按 MAX_ANSWER_MS 封顶）和「撤销后回到哪张卡」这类容易写错的细节。放在组件里
 // 就只能靠渲染测试来验；抽出来后可以直接跑用例，组件退化成一层薄视图。
-import { clampAnswerMs, fmtDuePreview } from '@shared/format'
+import { STUDY_RATINGS, clampAnswerMs, fmtDuePreview } from '@shared/format'
 import type { Card, Rating, StudyPayload } from '@shared/types'
 import type { MobileWorkspace } from './workspace'
 
@@ -25,7 +25,7 @@ export interface StudyState {
   remaining: number
   /** 今日已答题数（全牌组） */
   todayCount: number
-  /** 四档评级各自的下次到期毫秒（未显示答案时为 null） */
+  /** 两键评级各自的下次到期毫秒（未显示答案时为 null；只有 1 重来 / 3 良好） */
   preview: { rating: Rating; due: number; label: string }[] | null
   /** 本会话还能撤销几步 */
   undoable: number
@@ -34,8 +34,6 @@ export interface StudyState {
   /** 上面那条提示的语气（决定 UI 用普通样式还是警示样式） */
   flashTone: FlashTone
 }
-
-const RATINGS: Rating[] = [1, 2, 3, 4]
 
 export class StudySession {
   private state: StudyState
@@ -110,7 +108,7 @@ export class StudySession {
     return this.state
   }
 
-  /** 点按卡面：显示答案并算出四档的下次间隔预览 */
+  /** 点按卡面：显示答案并算出两键（忘了/记得）的下次间隔预览 */
   reveal(now = Date.now()): StudyState {
     const card = this.state.card
     if (!card || this.state.revealed) return this.state
@@ -118,7 +116,11 @@ export class StudySession {
     this.state = {
       ...this.state,
       revealed: true,
-      preview: RATINGS.map((rating, i) => ({ rating, due: dues[i], label: fmtDuePreview(dues[i], now) })),
+      preview: STUDY_RATINGS.map((rating) => ({
+        rating,
+        due: dues[rating - 1],
+        label: fmtDuePreview(dues[rating - 1], now)
+      })),
       flash: null
     }
     return this.state
